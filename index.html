@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Game Awards 2026 - Nominees</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app" data-mode="auto">
+
+  <!-- Slide layers are inserted here by app.js (bounded: current + one fading out). -->
+  <div id="slides" aria-live="off"></div>
+
+  <header id="header">
+    <!-- ===== BRAND LOGO SLOT =====
+         The official logo goes here. app.js sets the src from TGA_DATA.brandLogo or the
+         BRAND_LOGO_CANDIDATES list at the top of app.js (files in assets/brand/).
+         If no logo loads, the "THE GAME AWARDS" text beside it is shown instead. -->
+    <div id="brand">
+      <img id="brand-img" alt="The Game Awards" hidden>
+      <span id="brand-text">The Game<br>Awards</span>
+    </div>
+
+    <div id="cat">
+      <h1 id="cat-name"></h1>
+    </div>
+
+    <div id="meta">
+      <div id="pos"><span id="pos-cur">0</span><span class="pos-sep">/</span><span id="pos-total">0</span></div>
+      <div id="state"><i id="state-dot"></i><span id="state-text">Auto</span></div>
+    </div>
+  </header>
+
+  <footer id="rail">
+    <div id="progress"><i id="progress-fill"></i></div>
+    <ol id="rail-list"></ol>
+  </footer>
+
+  <div id="sweep"></div>
+
+  <div id="hint" class="show">
+    <span id="h-lr"><b>&larr; &rarr;</b><i>Nominee</i></span>
+    <span id="h-ud"><b>&uarr; &darr;</b><i>Category</i></span>
+    <span><b>Space</b><i>Pause</i></span>
+    <span><b>F</b><i>Fullscreen</i></span>
+    <button id="viewbtn" type="button" tabindex="-1" aria-label="Switch view"><b>V</b><i id="viewbtn-t">All nominees in category</i></button>
+  </div>
+
+  <div id="empty" hidden>No nominee data loaded.</div>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
