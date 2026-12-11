@@ -350,7 +350,7 @@ window.TGA_DATA = {
           "name": "Manni L. Perez",
           "subtitle": "as Lucia Caminos, Grand Theft Auto VI",
           "type": "person",
-          "image": "assets/nominees/grand-theft-auto-vi.jpg",
+          "image": "assets/nominees/grand-theft-auto-vi-wide.jpg",
           "imageKind": "cover",
           "logo": null,
           "background": null

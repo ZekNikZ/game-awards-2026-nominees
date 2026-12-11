@@ -607,7 +607,7 @@ body.hide-cursor, body.hide-cursor * { cursor: none !important; }
 .cv-art.m-contain .cv-img { box-shadow: 0 0 0 calc(var(--u) * .2) rgba(255,193,146,.7), 0 calc(var(--u) * 1) calc(var(--u) * 3) rgba(0,0,0,.6); }
 .cv-art .fb { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: radial-gradient(90% 70% at 50% 28%, #14485f, #072533 78%); }
 .cv-art .fb .mono { font-size: calc(var(--u) * 7); }
-.cv-text { overflow: hidden; text-align: center; font-size: calc(var(--u) * 3); }
+.cv-text { position: relative; z-index: 1; overflow: hidden; text-align: center; font-size: calc(var(--u) * 3); }
 .cv-name {
   font-family: var(--font-display); font-weight: 800; line-height: 1.12; color: var(--text);
   text-wrap: balance; overflow-wrap: normal;

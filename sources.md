@@ -43,3 +43,7 @@ Fan-voted award announced separately (30 nominees on Nov 30, narrowed in rounds)
 - No transparent title logo for most games: Steam logo.png only exists for older app ids (newer hashed apps expose no logo asset through the API); non-Steam games have none. `logo` is null where absent. Backgrounds exist only for Steam games.
 - Low resolution (<600px short side): Cyberpunk: Edgerunners 2 (283x354), Fallout S2 (250x370), Resident Evil film (260x385), Super Mario Galaxy Movie (260x385), OhnePixel (331x441), Chovy (542x639), Cellbit (655x590, photo is of him with a dog), League of Legends (837x469 art), Mobile Legends (600x315 logo art).
 - Esports/creator subtitle lines for creators are empty (no verified detail fetched).
+
+## Image updates (2026-12-10, late)
+- Grand Theft Auto VI cover: official cover art revealed by Rockstar 2026-06-18, 1920x2124 original as published by Game Informer (https://www.gameinformer.com/2026/06/18/grand-theft-auto-vi-pre-order-date-and-cover-art-revealed), resized to 1200 wide. The wide Rockstar og image is kept as grand-theft-auto-vi-wide.jpg and used only for Manni L. Perez.
+- The Legend of Zelda: Ocarina of Time: official Switch 2 package art, 632x1024, from Nintendo's product page https://www.nintendo.com/ph/games/switch2/aa9ja/index.html (img/package.png), flattened onto the page background colour.
