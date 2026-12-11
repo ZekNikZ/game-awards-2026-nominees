@@ -29,9 +29,13 @@
     </div>
 
     <div id="meta">
-      <div id="pos"><span id="pos-cur">0</span><span class="pos-sep">/</span><span id="pos-total">0</span></div>
+      <div id="category-controls">
+        <div id="pos"><span id="pos-cur">0</span><span class="pos-sep">/</span><span id="pos-total">0</span></div>
+        <button id="category-button" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="category-list">Categories</button>
+      </div>
       <div id="state"><i id="state-dot"></i><span id="state-text">Auto</span></div>
     </div>
+    <div id="category-list" role="listbox" aria-labelledby="category-button" tabindex="-1" hidden></div>
   </header>
 
   <footer id="rail">
@@ -44,6 +48,7 @@
   <div id="hint" class="show">
     <span id="h-lr"><b>&larr; &rarr;</b><i>Nominee</i></span>
     <span id="h-ud"><b>&uarr; &darr;</b><i>Category</i></span>
+    <span><b>C</b><i>Choose category</i></span>
     <span><b>Space</b><i>Pause</i></span>
     <span><b>F</b><i>Fullscreen</i></span>
     <button id="viewbtn" type="button" tabindex="-1" aria-label="Switch view"><b>V</b><i id="viewbtn-t">All nominees in category</i></button>

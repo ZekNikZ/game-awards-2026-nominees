@@ -336,6 +336,64 @@ body.hide-cursor, body.hide-cursor * { cursor: none !important; }
 }
 
 #meta { display: flex; flex-direction: column; align-items: flex-end; gap: calc(var(--u) * 1); }
+#category-controls { display: flex; align-items: center; gap: clamp(8px, 1.4vw, 24px); }
+#category-button {
+  display: inline-flex; align-items: center; gap: .65em;
+  padding: .55em .8em;
+  border: 1px solid var(--accent-lo);
+  background: var(--bg-deep); color: var(--accent-hi);
+  font: 700 clamp(13px, 1.15vw, 22px)/1.2 var(--font-body);
+  cursor: pointer;
+}
+#category-button::after {
+  content: "";
+  width: .45em; height: .45em;
+  border: solid currentColor; border-width: 0 2px 2px 0;
+  transform: translateY(-.15em) rotate(45deg);
+}
+#category-button[aria-expanded="true"]::after { transform: translateY(.15em) rotate(225deg); }
+#category-button:hover, #category-button[aria-expanded="true"] { border-color: var(--accent-hi); }
+#category-button:focus-visible { outline: 2px solid var(--accent-hi); outline-offset: 3px; }
+
+#header:has(#category-list:not([hidden])) { z-index: 7; }
+#header:has(#category-list:not([hidden])) ~ #hint { visibility: hidden; }
+#category-list {
+  --category-columns: 1;
+  position: absolute; top: 100%; right: var(--pad-x);
+  width: min(84rem, calc(100vw - 2 * var(--pad-x)));
+  max-height: calc(100vh - var(--head-h) - 1rem);
+  display: grid;
+  grid-template-columns: repeat(var(--category-columns), minmax(0, 1fr));
+  gap: 4px; padding: clamp(8px, 1vw, 16px);
+  overflow: auto; overscroll-behavior: contain;
+  border: 1px solid var(--accent-lo);
+  background: var(--bg-black);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, .65);
+}
+#category-list[hidden] { display: none; }
+#category-list:focus { outline: none; }
+.category-option {
+  display: grid; grid-template-columns: 2ch minmax(0, 1fr) 1em; align-items: center;
+  gap: .65em; padding: .45em .55em; min-height: 36px;
+  border: 1px solid transparent;
+  background: var(--bg-deep); color: var(--text);
+  font: 600 clamp(14px, 1.2vw, 23px)/1.25 var(--font-body);
+  cursor: pointer;
+}
+.category-number { color: var(--accent-hi); font-variant-numeric: tabular-nums; }
+.category-label { overflow-wrap: anywhere; }
+.category-check { visibility: hidden; }
+.category-option[aria-selected="true"] { color: var(--accent-hi); }
+.category-option[aria-selected="true"] .category-check { visibility: visible; }
+.category-option:hover { background: var(--plate-dark); }
+.category-option.highlight { border-color: var(--accent-hi); background: var(--plate-dark); }
+@media (min-width: 680px) {
+  #category-list { --category-columns: 2; }
+}
+@media (min-width: 1050px) and (min-aspect-ratio: 4/3) {
+  #category-list { --category-columns: 3; }
+}
+
 #pos {
   font-weight: 800; font-size: calc(var(--u) * 5);
   letter-spacing: .08em; line-height: 1;
@@ -512,9 +570,11 @@ body.hide-cursor, body.hide-cursor * { cursor: none !important; }
   }
   #brand { grid-area: brand; height: calc(var(--u) * 5.5); }
   #brand-text { font-size: calc(var(--u) * 1.9); }
-  #meta { grid-area: meta; flex-direction: row; align-items: center; gap: calc(var(--u) * 3); }
+  #meta { grid-area: meta; gap: calc(var(--u) * .3); }
+  #category-button { font-size: clamp(13px, 1.35vh, 24px); }
+  .category-option { font-size: clamp(14px, 1.2vh, 22px); }
   #pos { font-size: calc(var(--u) * 3.4); }
-  #state { font-size: calc(var(--u) * 1.8); }
+  #state { font-size: clamp(9px, 2.2vw, 25px); letter-spacing: .12em; }
   #cat { grid-area: cat; align-items: flex-start; }
   #cat-name { font-size: calc(var(--u) * 4.2); max-height: calc(var(--u) * 9); }
   .content {
@@ -534,6 +594,11 @@ body.hide-cursor, body.hide-cursor * { cursor: none !important; }
   .cell { padding: calc(var(--u) * .7); gap: calc(var(--u) * 1); }
   #hint { bottom: calc(var(--rail-h) + var(--u) * .5); font-size: calc(var(--u) * 1.15); letter-spacing: .03em; gap: calc(var(--u) * .3) calc(var(--u) * 1.1); padding: calc(var(--u) * .5) calc(var(--u) * 1.2); flex-wrap: wrap; max-width: 94vw; row-gap: calc(var(--u) * .5); }
   #hint b { margin-right: .3em; }
+}
+
+@media (max-aspect-ratio: 1/1) and (max-width: 760px) {
+  #header { column-gap: 8px; }
+  #meta { gap: 4px; }
 }
 
 /* ------------------------------------------------------ category view */

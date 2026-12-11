@@ -10,11 +10,12 @@ A full-screen slideshow of every nominee in every category of The Game Awards 20
 |---|---|
 | Left / Right arrows | Previous / next slide |
 | Up / Down arrows | Previous / next category |
+| C | Open or close the category picker. Use the arrows to highlight a category, Enter to jump, or Escape to close |
 | V | Switch between nominee view and category view |
 | Space | Pause / resume auto-advance |
 | F | Fullscreen |
 
-Auto-advance resumes after 30 seconds without input.
+Auto-advance shows each nominee for 7 seconds and each category for 16 seconds. After 30 seconds without input, the category picker closes if open and auto-advance resumes.
 
 ## Run locally
 

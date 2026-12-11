@@ -9,12 +9,12 @@
      Query-string overrides (seconds unless noted), for testing:
        ?slide=7    start at the 7th nominee overall (1-based)
        ?dwell=7    seconds per nominee
-       ?catdwell=12 seconds per category in category view
+       ?catdwell=16 seconds per category in category view
        ?view=cat   start in category view (?cat=4 picks the category)
        ?idle=30    seconds of no input before auto-advance resumes
        ?fade=0.9   crossfade seconds                                      */
   var DWELL_MS          = 7000;   // time on each nominee
-  var CAT_DWELL_MS      = 12000;  // time on each category in category view
+  var CAT_DWELL_MS      = 16000;  // time on each category in category view
   var IDLE_MS           = 30000;  // no-input time before cycling resumes (also ends a pause)
   var FADE_MS           = 900;    // crossfade between nominees
   var FADE_CAT_MS       = 1300;   // crossfade when the category changes
@@ -58,6 +58,7 @@
       posCur = $('pos-cur'), posTotal = $('pos-total'), stateText = $('state-text'),
       railList = $('rail-list'), progressFill = $('progress-fill'), sweepEl = $('sweep'),
       hintEl = $('hint'), brandImg = $('brand-img'), viewBtn = $('viewbtn'), viewBtnText = $('viewbtn-t'),
+      categoryButton = $('category-button'), categoryList = $('category-list'),
       hLR = $('h-lr'), hUD = $('h-ud');
 
   var portraitMQ = window.matchMedia('(max-aspect-ratio: 1/1)');
@@ -75,7 +76,7 @@
   });
   if (D.year) document.title = 'The Game Awards ' + D.year + ' - Nominees';
 
-  if (!flat.length) { $('empty').hidden = false; return; }
+  if (!flat.length) { categoryButton.disabled = true; $('empty').hidden = false; return; }
 
   posTotal.textContent = cats.length;
 
@@ -550,6 +551,81 @@
     go(catStart[c]);
   }
 
+  /* ------------------------------------------------- category picker */
+  var categoryIndex = 0;
+  var categoryOptions = cats.map(function (cat, ci) {
+    var option = el('div', 'category-option');
+    option.id = 'category-option-' + ci;
+    option.dataset.index = ci;
+    option.setAttribute('role', 'option');
+    option.appendChild(el('span', 'category-number', String(ci + 1).padStart(2, '0')));
+    option.appendChild(el('span', 'category-label', cat.name));
+    var check = el('span', 'category-check', '✓');
+    check.setAttribute('aria-hidden', 'true');
+    option.appendChild(check);
+    categoryList.appendChild(option);
+    return option;
+  });
+
+  function highlightCategory(index) {
+    categoryOptions[categoryIndex].classList.remove('highlight');
+    categoryIndex = clamp(index, 0, cats.length - 1);
+    var option = categoryOptions[categoryIndex];
+    option.classList.add('highlight');
+    categoryList.setAttribute('aria-activedescendant', option.id);
+    option.scrollIntoView({ block: 'nearest' });
+  }
+
+  function openCategoryList() {
+    var current = view === 'cat' ? ccat : flat[cur].c;
+    categoryOptions.forEach(function (option, ci) {
+      option.setAttribute('aria-selected', String(ci === current));
+    });
+    categoryList.hidden = false;
+    categoryButton.setAttribute('aria-expanded', 'true');
+    clearTimeout(cursorTimer);
+    document.body.classList.remove('hide-cursor');
+    userInput();
+    categoryList.focus({ preventScroll: true });
+    highlightCategory(current);
+  }
+
+  function closeCategoryList() {
+    if (categoryList.hidden) return;
+    categoryList.blur();
+    categoryButton.blur();
+    categoryList.hidden = true;
+    categoryList.removeAttribute('aria-activedescendant');
+    categoryButton.setAttribute('aria-expanded', 'false');
+    hideCursorLater();
+  }
+
+  function chooseCategory(ci) {
+    closeCategoryList();
+    enterHold('manual');
+    showHint();
+    if (view === 'cat') goCat(ci); else go(catStart[ci]);
+  }
+
+  function categoryListKey(e) {
+    var columns = Number(getComputedStyle(categoryList).getPropertyValue('--category-columns'));
+    armIdle();
+    switch (e.key) {
+      case 'ArrowRight': highlightCategory(categoryIndex + 1); break;
+      case 'ArrowLeft': highlightCategory(categoryIndex - 1); break;
+      case 'ArrowDown': highlightCategory(categoryIndex + columns); break;
+      case 'ArrowUp': highlightCategory(categoryIndex - columns); break;
+      case 'Home': highlightCategory(0); break;
+      case 'End': highlightCategory(cats.length - 1); break;
+      case 'Enter': if (!e.repeat) chooseCategory(categoryIndex); break;
+      case 'Escape': closeCategoryList(); break;
+      case 'c': case 'C': if (!e.repeat) closeCategoryList(); break;
+      case 'Tab': closeCategoryList(); return;
+      default: break;
+    }
+    e.preventDefault();
+  }
+
   /* ------------------------------------------------ auto / idle logic */
   function stopProgress() { progressFill.classList.remove('run'); }
   function startProgress() {
@@ -560,7 +636,7 @@
 
   function schedule() {
     clearTimeout(slideTimer);
-    if (mode !== 'auto' || document.hidden) { stopProgress(); return; }
+    if (mode !== 'auto' || document.hidden || !categoryList.hidden) { stopProgress(); return; }
     var dwell = view === 'cat' ? CAT_DWELL_MS : DWELL_MS;
     root.style.setProperty('--dwell', dwell + 'ms');
     startProgress();
@@ -577,20 +653,25 @@
     stateText.textContent = (mode === 'paused' ? 'Paused' : 'Manual') + ' · auto in ' + s + 's';
   }
 
+  function armIdle() {
+    clearTimeout(idleTimer);
+    idleDeadline = Date.now() + IDLE_MS;
+    idleTimer = setTimeout(resumeAuto, IDLE_MS);
+  }
+
   function enterHold(newMode) {
     mode = newMode;
     app.dataset.mode = mode;
     clearTimeout(slideTimer);
-    clearTimeout(idleTimer);
     stopProgress();
-    idleDeadline = Date.now() + IDLE_MS;
-    idleTimer = setTimeout(resumeAuto, IDLE_MS);
+    armIdle();
     clearInterval(tickTimer);
     tickTimer = setInterval(updateState, 500);
     updateState();
   }
 
   function resumeAuto() {
+    closeCategoryList();
     clearTimeout(idleTimer);
     clearInterval(tickTimer);
     mode = 'auto';
@@ -626,17 +707,23 @@
   /* ------------------------------------------------------- events */
   document.addEventListener('keydown', function (e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!categoryList.hidden) { categoryListKey(e); return; }
     switch (e.key) {
       case 'ArrowRight': e.preventDefault(); userInput(); if (view === 'cat') goCat(ccat + 1); else go(cur + 1); break;
       case 'ArrowLeft':  e.preventDefault(); userInput(); if (view === 'cat') goCat(ccat - 1); else go(cur - 1); break;
       case 'ArrowDown':  e.preventDefault(); userInput(); if (view === 'cat') goCat(ccat + 1); else goCategory(1); break;
       case 'ArrowUp':    e.preventDefault(); userInput(); if (view === 'cat') goCat(ccat - 1); else goCategory(-1); break;
+      case 'c': case 'C':
+        e.preventDefault();
+        if (!e.repeat) openCategoryList();
+        break;
       case 'v': case 'V':
         e.preventDefault();
         if (!e.repeat) { userInput(); setView(view === 'cat' ? 'nominee' : 'cat'); }
         break;
       case ' ':
       case 'Spacebar':
+        if (e.target === categoryButton) break;
         e.preventDefault();
         if (!e.repeat) togglePause();
         break;
@@ -646,6 +733,30 @@
         break;
     }
   });
+
+  categoryButton.addEventListener('click', function () {
+    if (categoryList.hidden) openCategoryList();
+    else { armIdle(); closeCategoryList(); }
+  });
+  categoryList.addEventListener('click', function (e) {
+    var option = e.target.closest('.category-option');
+    if (option) chooseCategory(Number(option.dataset.index));
+  });
+  categoryList.addEventListener('pointermove', armIdle, { passive: true });
+  categoryList.addEventListener('scroll', armIdle, { passive: true });
+  function isOutsideCategoryList(target) {
+    return !categoryList.hidden && !categoryList.contains(target) && !categoryButton.contains(target);
+  }
+  document.addEventListener('pointerdown', function (e) {
+    if (isOutsideCategoryList(e.target)) e.preventDefault();
+  }, true);
+  document.addEventListener('click', function (e) {
+    if (!isOutsideCategoryList(e.target)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    armIdle();
+    closeCategoryList();
+  }, true);
 
   viewBtn.addEventListener('click', function (e) {
     e.stopPropagation();
@@ -670,6 +781,7 @@
 
   function hideCursorLater() {
     clearTimeout(cursorTimer);
+    if (!categoryList.hidden) return;
     cursorTimer = setTimeout(function () { document.body.classList.add('hide-cursor'); }, CURSOR_HIDE_MS);
   }
   document.addEventListener('mousemove', function () {
@@ -700,6 +812,7 @@
   window.addEventListener('hashchange', function () {
     var h = parseHash();
     if (!h) return;
+    closeCategoryList();
     if (h.view === 'cat') {
       if (view === 'cat' && h.c === ccat) return;
       userInput();
